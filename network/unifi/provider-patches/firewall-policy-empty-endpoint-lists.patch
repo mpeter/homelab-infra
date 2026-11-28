@@ -1,0 +1,199 @@
+diff --git a/unifi/firewall_policy_resource.go b/unifi/firewall_policy_resource.go
+index c1dd8db..74e043c 100644
+--- a/unifi/firewall_policy_resource.go
++++ b/unifi/firewall_policy_resource.go
+@@ -1438,6 +1438,13 @@ func normalizeFirewallPolicyScheduleModel(schedule *firewallPolicyScheduleModel)
+ 	return true
+ }
+ 
++func firewallPolicyEndpointListValue(ctx context.Context, values []string) (types.List, diag.Diagnostics) {
++	if values == nil {
++		values = []string{}
++	}
++	return types.ListValueFrom(ctx, types.StringType, values)
++}
++
+ func apiSourceToEndpointModel(
+ 	ctx context.Context,
+ 	src *unifi.FirewallPolicySource,
+@@ -1456,23 +1463,23 @@ func apiSourceToEndpointModel(
+ 		MatchOppositePorts:    types.BoolValue(src.MatchOppositePorts),
+ 		MatchMAC:              types.BoolValue(src.MatchMAC),
+ 	}
+-	networkIDs, nd := types.ListValueFrom(ctx, types.StringType, src.NetworkIDs)
++	networkIDs, nd := firewallPolicyEndpointListValue(ctx, src.NetworkIDs)
+ 	diags.Append(nd...)
+ 	m.NetworkIDs = networkIDs
+ 
+-	clientMACs, cd := types.ListValueFrom(ctx, types.StringType, src.ClientMACs)
++	clientMACs, cd := firewallPolicyEndpointListValue(ctx, src.ClientMACs)
+ 	diags.Append(cd...)
+ 	m.ClientMACs = clientMACs
+ 
+-	ips, d := types.ListValueFrom(ctx, types.StringType, src.IPs)
++	ips, d := firewallPolicyEndpointListValue(ctx, src.IPs)
+ 	diags.Append(d...)
+ 	m.IPs = ips
+ 
+-	webDomains, wd := types.ListValueFrom(ctx, types.StringType, src.WebDomains)
++	webDomains, wd := firewallPolicyEndpointListValue(ctx, src.WebDomains)
+ 	diags.Append(wd...)
+ 	m.WebDomains = webDomains
+ 
+-	regions, rd := types.ListValueFrom(ctx, types.StringType, src.Regions)
++	regions, rd := firewallPolicyEndpointListValue(ctx, src.Regions)
+ 	diags.Append(rd...)
+ 	m.Regions = regions
+ 
+@@ -1497,23 +1504,23 @@ func apiDestinationToEndpointModel(
+ 		MatchOppositePorts:    types.BoolValue(dst.MatchOppositePorts),
+ 		MatchMAC:              types.BoolValue(dst.MatchMAC),
+ 	}
+-	networkIDs, nd := types.ListValueFrom(ctx, types.StringType, dst.NetworkIDs)
++	networkIDs, nd := firewallPolicyEndpointListValue(ctx, dst.NetworkIDs)
+ 	diags.Append(nd...)
+ 	m.NetworkIDs = networkIDs
+ 
+-	clientMACs, cd := types.ListValueFrom(ctx, types.StringType, dst.ClientMACs)
++	clientMACs, cd := firewallPolicyEndpointListValue(ctx, dst.ClientMACs)
+ 	diags.Append(cd...)
+ 	m.ClientMACs = clientMACs
+ 
+-	ips, d := types.ListValueFrom(ctx, types.StringType, dst.IPs)
++	ips, d := firewallPolicyEndpointListValue(ctx, dst.IPs)
+ 	diags.Append(d...)
+ 	m.IPs = ips
+ 
+-	webDomains, wd := types.ListValueFrom(ctx, types.StringType, dst.WebDomains)
++	webDomains, wd := firewallPolicyEndpointListValue(ctx, dst.WebDomains)
+ 	diags.Append(wd...)
+ 	m.WebDomains = webDomains
+ 
+-	regions, rd := types.ListValueFrom(ctx, types.StringType, dst.Regions)
++	regions, rd := firewallPolicyEndpointListValue(ctx, dst.Regions)
+ 	diags.Append(rd...)
+ 	m.Regions = regions
+ 
+diff --git a/unifi/firewall_policy_resource_test.go b/unifi/firewall_policy_resource_test.go
+index d7cd777..1d91840 100644
+--- a/unifi/firewall_policy_resource_test.go
++++ b/unifi/firewall_policy_resource_test.go
+@@ -1412,9 +1412,9 @@ type args struct {
+ 			want: func() firewallPolicyEndpointModel {
+ 				ctx := context.Background()
+ 				ips, _ := types.ListValueFrom(ctx, types.StringType, []string{"10.0.0.1"})
+-				networkIDs, _ := types.ListValueFrom(ctx, types.StringType, ([]string)(nil))
+-				clientMACs, _ := types.ListValueFrom(ctx, types.StringType, ([]string)(nil))
+-				webDomains, _ := types.ListValueFrom(ctx, types.StringType, ([]string)(nil))
++				networkIDs, _ := types.ListValueFrom(ctx, types.StringType, []string{})
++				clientMACs, _ := types.ListValueFrom(ctx, types.StringType, []string{})
++				webDomains, _ := types.ListValueFrom(ctx, types.StringType, []string{})
+ 				return firewallPolicyEndpointModel{
+ 					ZoneID:                types.StringValue("z1"),
+ 					MatchingTarget:        types.StringValue("IP"),
+@@ -1478,10 +1478,10 @@ type args struct {
+ 			},
+ 			want: func() firewallPolicyEndpointModel {
+ 				ctx := context.Background()
+-				ips, _ := types.ListValueFrom(ctx, types.StringType, ([]string)(nil))
+-				networkIDs, _ := types.ListValueFrom(ctx, types.StringType, ([]string)(nil))
+-				clientMACs, _ := types.ListValueFrom(ctx, types.StringType, ([]string)(nil))
+-				webDomains, _ := types.ListValueFrom(ctx, types.StringType, ([]string)(nil))
++				ips, _ := types.ListValueFrom(ctx, types.StringType, []string{})
++				networkIDs, _ := types.ListValueFrom(ctx, types.StringType, []string{})
++				clientMACs, _ := types.ListValueFrom(ctx, types.StringType, []string{})
++				webDomains, _ := types.ListValueFrom(ctx, types.StringType, []string{})
+ 				return firewallPolicyEndpointModel{
+ 					ZoneID:                types.StringValue("z2"),
+ 					MatchingTarget:        types.StringValue("ANY"),
+diff --git a/unifi/firewall_policy_endpoint_empty_list_test.go b/unifi/firewall_policy_endpoint_empty_list_test.go
+new file mode 100644
+index 0000000..4759c1e
+--- /dev/null
++++ b/unifi/firewall_policy_endpoint_empty_list_test.go
+@@ -0,0 +1,85 @@
++package unifi
++
++import (
++	"context"
++	"encoding/json"
++	"reflect"
++	"testing"
++
++	"github.com/hashicorp/terraform-plugin-framework/diag"
++	"github.com/hashicorp/terraform-plugin-framework/types"
++	"github.com/ubiquiti-community/go-unifi/unifi"
++)
++
++func TestFirewallPolicyEndpointEmptyLists(t *testing.T) {
++	ctx := context.Background()
++	cases := []struct {
++		name  string
++		lists string
++		want  []string
++	}{
++		{"omitted", "", []string{}},
++		{"empty", `,"network_ids":[],"client_macs":[],"ips":[],"web_domains":[],"regions":[]`, []string{}},
++		{"populated", `,"network_ids":["first","second"],"client_macs":["first","second"],"ips":["first","second"],"web_domains":["first","second"],"regions":["first","second"]`, []string{"first", "second"}},
++	}
++	for _, tc := range cases {
++		for _, side := range []string{"source", "destination"} {
++			t.Run(side+"/"+tc.name, func(t *testing.T) {
++				raw := []byte(`{"zone_id":"zone","matching_target":"ANY","matching_target_type":"ANY","port_matching_type":"ANY","match_opposite_ips":true,"match_opposite_networks":true,"match_opposite_ports":true,"match_mac":true}`)
++				raw = append(raw[:len(raw)-1], []byte(tc.lists+"}")...)
++				var diags diag.Diagnostics
++				var model firewallPolicyEndpointModel
++				var before, after []byte
++				var err error
++				if side == "source" {
++					var api unifi.FirewallPolicySource
++					if err := json.Unmarshal(raw, &api); err != nil {
++						t.Fatal(err)
++					}
++					before, err = json.Marshal(api)
++					if err != nil {
++						t.Fatal(err)
++					}
++					model = apiSourceToEndpointModel(ctx, &api, &diags)
++					after, err = json.Marshal(endpointModelToSource(ctx, model, &diags))
++				} else {
++					var api unifi.FirewallPolicyDestination
++					if err := json.Unmarshal(raw, &api); err != nil {
++						t.Fatal(err)
++					}
++					before, err = json.Marshal(api)
++					if err != nil {
++						t.Fatal(err)
++					}
++					model = apiDestinationToEndpointModel(ctx, &api, &diags)
++					after, err = json.Marshal(endpointModelToDestination(ctx, model, &diags))
++				}
++				if err != nil {
++					t.Fatal(err)
++				}
++				if diags.HasError() {
++					t.Fatal(diags)
++				}
++				for key, value := range map[string]types.List{
++					"network_ids": model.NetworkIDs, "client_macs": model.ClientMACs,
++					"ips": model.IPs, "web_domains": model.WebDomains, "regions": model.Regions,
++				} {
++					if value.IsNull() || value.IsUnknown() {
++						t.Errorf("%s not known list: %v", key, value)
++						continue
++					}
++					var got []string
++					if d := value.ElementsAs(ctx, &got, false); d.HasError() {
++						t.Fatal(d)
++					}
++					if !reflect.DeepEqual(got, tc.want) {
++						t.Errorf("%s = %v, want %v", key, got, tc.want)
++					}
++				}
++				if !reflect.DeepEqual(before, after) {
++					t.Fatalf("outgoing JSON changed: before=%s after=%s", before, after)
++				}
++			})
++		}
++	}
++}

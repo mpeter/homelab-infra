@@ -1,0 +1,28 @@
+# Bootstrap identity for read-only controller/provider compatibility checks.
+# Apply through the authenticated People UI; read back every permission.
+identity:
+  username: homelab_audit
+  first_name: Homelab
+  last_name: Audit
+  local_account_only: true
+  administrator_permission: custom
+  application_permissions:
+    management_and_people: None
+    network: View
+    protect: None
+    access: None
+    innerspace: None
+  endpoint: observed_id_ui_direct_hostname_in_private_inventory
+  password_source: gnome_keyring
+  api_key_created: false
+acceptance:
+  - Verify endpoint certificate chain and hostname before sending credentials.
+  - Check username absence before creation; never modify an existing identity blindly.
+  - Cancel before submission if an invitation or email notification is required.
+  - Set every permission explicitly; custom role defaults are Full.
+  - Read back the created local-only identity and all application permissions.
+  - Test authenticated reads and non-mutating evidence of denied write authority.
+  - Establish API-key permission semantics before choosing a provider.
+rollback:
+  - Remove only this newly created identity if acceptance fails and no consumer uses it.
+  - Preserve the existing Owner and its management access.

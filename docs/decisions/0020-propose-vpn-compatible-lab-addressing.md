@@ -4,10 +4,14 @@ Date: 2026-10-21
 
 ## Status
 
-Proposed. The operator requested replanning, not implementation. This proposes
+Not adopted. On 2026-10-23 the operator cancelled the address migration and
+resumed Group 7 on the existing `10.72` addressing, so ADR 0015 stands. The
+original proposal text below is kept as history.
+
+Originally proposed. The operator requested replanning, not implementation. This proposes
 superseding ADR 0015's `10.72` address selection only after the successor is
 approved; it does not supersede VLAN segmentation, stable naming or ownership.
-ADR 0015 is preserved in the native-recovery checkout and is not rewritten here.
+ADR 0015 is not rewritten here.
 
 ## Context
 
