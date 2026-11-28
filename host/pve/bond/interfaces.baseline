@@ -1,0 +1,27 @@
+auto lo
+iface lo inet loopback
+
+iface nic0 inet manual
+
+auto vmbr0
+iface vmbr0 inet static
+	address 192.168.0.188/24
+	gateway 192.168.0.1
+	bridge-ports nic0
+	bridge-stp off
+	bridge-fd 0
+
+iface nic2 inet manual
+
+iface nic3 inet manual
+
+iface nic4 inet manual
+
+iface nic5 inet manual
+
+iface nic6 inet manual
+
+iface nic1 inet manual
+
+
+source /etc/network/interfaces.d/*

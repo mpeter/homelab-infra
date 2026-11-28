@@ -1,0 +1,21 @@
+[Unit]
+Description=Check served PVE management TLS and native ACME renewal failures
+After=pveproxy.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/pve-certificate-monitor/monitor.py
+StateDirectory=pve-certificate-monitor
+StateDirectoryMode=0700
+UMask=0077
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LockPersonality=true
+TimeoutStartSec=90s

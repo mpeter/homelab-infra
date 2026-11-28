@@ -1,0 +1,5 @@
+ansible-core==2.15.13
+omsdk==1.2.509
+pysnmp==4.4.12
+pysmi==0.3.4
+pyasn1==0.4.8

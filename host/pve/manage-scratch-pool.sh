@@ -4,7 +4,10 @@ umask 077
 : "${PVE_SCRATCH_EVIDENCE_DIR:=/home/mpeter/.cache/agent-scratch/homelab-infra-group6}"
 
 host=pve
-pve_host=192.168.0.188
+# USB management uses a new address while credentials and the trusted host key retain the existing identity.
+pve_host=192.168.0.190
+pve_credential_host=192.168.0.188
+pve_host_key_alias=192.168.0.188
 serial_c=PHHH8505034Q512H
 serial_d=BTHH8244042V512D
 whole_c=/dev/disk/by-id/nvme-INTEL_SSDPEKKF512G8_PHHH8505034Q512H_1
@@ -109,11 +112,11 @@ REMOTE
 
   export DISPLAY=:0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
   export SSHPASS
-  SSHPASS=$(secret-tool lookup homelab-pve-host "$pve_host" account root)
+  SSHPASS=$(secret-tool lookup homelab-pve-host "$pve_credential_host" account root)
   [[ -n $SSHPASS ]] || fail 'missing PVE credential in desktop keyring'
   if tar -C "$project_root" -cf - -T <(printf '%s\n' "$source_list") \
       -C "$bundle_dir" "$capture_manifest_name" plan.manifest |
-      sshpass -e ssh -F /dev/null -o ConnectTimeout=10 -o StrictHostKeyChecking=yes \
+      sshpass -e ssh -F /dev/null -o HostKeyAlias="$pve_host_key_alias" -o StrictHostKeyChecking=yes -o ConnectTimeout=10 \
         -o UserKnownHostsFile=/home/mpeter/.ssh/known_hosts -o ControlMaster=no \
         -o ControlPath=none -o PreferredAuthentications=password "root@$pve_host" \
         "$remote_command"; then

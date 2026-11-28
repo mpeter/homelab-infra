@@ -1,0 +1,65 @@
+# Preparation data, not an Ansible playbook or an admitted live job.
+schema_version: 1
+live_admitted: false
+execution_available: false
+collection: dellemc.openmanage
+collection_version: 7.6.1
+local_image_id: 611b428033f099ccd2c7929975f4ec21fed45e3718da3e02ef7939c3760df6ab
+
+inventory:
+  module: dellemc.openmanage.idrac_system_info
+  no_log: true
+  parameters:
+    idrac_ip: "{{ verified_endpoint }}"
+    idrac_user: "{{ credential_username }}"
+    idrac_password: "{{ credential_password }}"
+    idrac_port: 443
+    validate_certs: true
+    ca_path: "{{ accepted_ca_path }}"
+    timeout: 30
+  private_result_key: system_info
+
+export:
+  module: dellemc.openmanage.idrac_server_config_profile
+  no_log: true
+  parameters:
+    idrac_ip: "{{ verified_endpoint }}"
+    idrac_user: "{{ credential_username }}"
+    idrac_password: "{{ credential_password }}"
+    idrac_port: 443
+    validate_certs: true
+    ca_path: "{{ accepted_ca_path }}"
+    timeout: 30
+    command: export
+    job_wait: true
+    share_name: "{{ private_export_directory }}"
+    scp_file: r720-default.xml
+    scp_components: [ALL]
+    export_format: XML
+    export_use: Default
+    include_in_export: default
+  private_result_key: scp_status
+  private_artifact_key: scp_status.file
+
+execution_requirements:
+  check_mode_forbidden: true
+  persist_job_reference_before_polling: true
+  overall_deadline_required: true
+  reconcile_interrupted_job_before_retry: true
+  endpoint_identity_verified: false
+  exact_firmware_export_accepted: false
+  bounded_executor_implemented: false
+  aap_admitted: false
+  artifact_and_recovery_accepted: false
+
+artifact_requirements:
+  directory_mode: "0700"
+  file_mode: "0600"
+  umask: "0077"
+  unique_trusted_job_directory: true
+  existing_destination_forbidden: true
+  symlinks_forbidden: true
+  durable_private_ee_destination_required: true
+  encrypt_before_upload_or_durable_retention: true
+  custody: existing_group_7_configuration_recovery
+  group_5_workload_backup_or_restore_evidence: false

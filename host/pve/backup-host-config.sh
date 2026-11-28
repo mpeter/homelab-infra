@@ -3,12 +3,15 @@ set -euo pipefail
 umask 077
 
 # Run from the break-glass workstation. The keyring holds the symmetric key.
-pve_host=192.168.0.188
+# USB management uses a new address while credentials and the trusted host key retain the existing identity.
+pve_host=10.72.10.10
+pve_credential_host=192.168.0.188
+pve_host_key_alias=192.168.0.188
 private_dir=/home/mpeter/work/homelab-private
 bundle="$private_dir/pve-host-config-$(date -u +%Y%m%dT%H%M%SZ).tar.gz.gpg"
 export DISPLAY=:0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
 export SSHPASS
-SSHPASS=$(secret-tool lookup homelab-pve-host "$pve_host" account root)
+SSHPASS=$(secret-tool lookup homelab-pve-host "$pve_credential_host" account root)
 [[ -n $SSHPASS ]] || { echo 'missing PVE credential in desktop keyring' >&2; exit 1; }
 
 key=$(secret-tool lookup homelab-bundle-kind pve-host-config account root || true)
@@ -26,7 +29,7 @@ fi
 temp=$(mktemp "$private_dir/.pve-host-config.XXXXXX")
 trap 'rm -f -- "$temp"' EXIT
 exec 3<<< "$key"
-sshpass -e ssh -o ConnectTimeout=10 "root@$pve_host" \
+sshpass -e ssh -o HostKeyAlias="$pve_host_key_alias" -o StrictHostKeyChecking=yes -o ConnectTimeout=10 "root@$pve_host" \
   'tar -C / -czf - etc/pve etc/hostid etc/network etc/apt/sources.list.d etc/zfs/zpool.cache etc/default/grub etc/kernel/proxmox-boot-uuids' |
   gpg --batch --yes --no-tty --pinentry-mode loopback --passphrase-fd 3 \
     --symmetric --cipher-algo AES256 --output "$temp"
