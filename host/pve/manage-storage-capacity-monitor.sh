@@ -26,7 +26,10 @@ if [[ -n ${PVE_STORAGE_CAPACITY_TEST_ROOT:-} ]]; then
   previous_monitor_sha256=${PVE_STORAGE_CAPACITY_TEST_LEGACY_MONITOR_SHA256:-$previous_monitor_sha256}
 fi
 host=pve
-pve_host=192.168.0.188
+# USB management uses a new address while credentials and the trusted host key retain the existing identity.
+pve_host=192.168.0.190
+pve_credential_host=192.168.0.188
+pve_host_key_alias=192.168.0.188
 
 host_main() {
   local operation=$1 test_root=${PVE_STORAGE_CAPACITY_TEST_ROOT:-}
@@ -244,7 +247,7 @@ for command_name in base64 secret-tool sshpass tar; do
 done
 
 export DISPLAY=:0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus SSHPASS
-SSHPASS=$(secret-tool lookup homelab-pve-host "$pve_host" account root)
+SSHPASS=$(secret-tool lookup homelab-pve-host "$pve_credential_host" account root)
 [[ -n $SSHPASS ]] || { echo 'missing PVE credential in desktop keyring' >&2; exit 1; }
 
 remote_bootstrap=$(cat <<'REMOTE'
@@ -263,7 +266,7 @@ tar -C "$script_dir" -cf - \
   storage-capacity-monitor.sh \
   systemd/pve-storage-capacity-monitor.service \
   systemd/pve-storage-capacity-monitor.timer |
-  sshpass -e ssh -F /dev/null -o ConnectTimeout=10 -o StrictHostKeyChecking=yes \
+  sshpass -e ssh -F /dev/null -o HostKeyAlias="$pve_host_key_alias" -o StrictHostKeyChecking=yes -o ConnectTimeout=10 \
     -o UserKnownHostsFile=/home/mpeter/.ssh/known_hosts -o ControlMaster=no \
     -o ControlPath=none -o PreferredAuthentications=password "root@$pve_host" \
     "$remote_command"

@@ -1,0 +1,7 @@
+{
+  "/usr/bin/pveupdate": "3256525468e1236bfcdbfd26097dabe4a4932f837e05454bbf92414bde0f8265",
+  "/usr/share/perl5/PVE/Notify.pm": "1ae71c4451b97219970d615fd1b09cf499622a74fcf8d29a11065247e4f03906",
+  "/usr/share/perl5/Proxmox/RS/Notify.pm": "4521241d5fd3dbbf028f1809f5c4185010a19d27a4944f59570dcaa447e6c051",
+  "/usr/share/perl5/PVE/API2/Tasks.pm": "9d33bd4487c238246216536eadd8fbc01adc5d289ab5e11c59afca5dedb9f2ba",
+  "/usr/lib/x86_64-linux-gnu/perl5/5.40/auto/libpve_rs.so": "73c4e44c289b3c93054ead4d625b8e6d36bf65c24cc088b49cfbd570cf04e736"
+}

@@ -4,16 +4,19 @@ set -euo pipefail
 # Run from the break-glass workstation in an isolated tmux session.
 mode=${1:-run}
 [[ $mode == run || $mode == preflight ]] || { echo 'usage: verify-cold-boot.sh [preflight|run]' >&2; exit 2; }
-pve_host=192.168.0.188
+# USB management uses a new address while credentials and the trusted host key retain the existing identity.
+pve_host=192.168.0.190
+pve_credential_host=192.168.0.188
+pve_host_key_alias=192.168.0.188
 idrac_url=https://192.168.0.80
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 export DISPLAY=:0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
 export SSHPASS
-SSHPASS=$(secret-tool lookup homelab-pve-host "$pve_host" account root)
+SSHPASS=$(secret-tool lookup homelab-pve-host "$pve_credential_host" account root)
 idrac_password=$(secret-tool lookup homelab-idrac-host 192.168.0.80 account root)
 [[ -n $SSHPASS && -n $idrac_password ]] || { echo 'missing keyring credential' >&2; exit 1; }
 
-pve() { sshpass -e ssh -o ConnectTimeout=10 "root@$pve_host" "$@"; }
+pve() { sshpass -e ssh -o HostKeyAlias="$pve_host_key_alias" -o StrictHostKeyChecking=yes -o ConnectTimeout=10 "root@$pve_host" "$@"; }
 idrac() {
   printf 'user = "root:%s"\n' "$idrac_password" |
     curl -skS --max-time 15 -K - "$@"
@@ -42,7 +45,7 @@ bash "$script_dir/check-nas-passthrough.sh"
 printf 'preflight boot ID: %s\n' "$before"
 [[ $mode == preflight ]] && exit 0
 
-timeout 20s sshpass -e ssh -o ConnectTimeout=10 "root@$pve_host" 'systemctl poweroff' || true
+timeout 20s sshpass -e ssh -o HostKeyAlias="$pve_host_key_alias" -o StrictHostKeyChecking=yes -o ConnectTimeout=10 "root@$pve_host" 'systemctl poweroff' || true
 for attempt in {1..90}; do
   [[ $(power_state) == Off ]] && break
   sleep 5

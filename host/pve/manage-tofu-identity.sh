@@ -7,7 +7,10 @@ mode=${1:-}
   exit 2
 }
 
-pve_host=192.168.0.188
+# USB management uses a new address while credentials and the trusted host key retain the existing identity.
+pve_host=192.168.0.190
+pve_credential_host=192.168.0.188
+pve_host_key_alias=192.168.0.188
 pve_user=tofu@pve
 token_id=opentofu
 pool_id=tofu-vms
@@ -28,9 +31,9 @@ nas_vm_privs='Sys.Audit VM.Config.CDROM'
 
 export DISPLAY=:0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
 export SSHPASS
-SSHPASS=$(secret-tool lookup homelab-pve-host "$pve_host" account root)
+SSHPASS=$(secret-tool lookup homelab-pve-host "$pve_credential_host" account root)
 [[ -n $SSHPASS ]] || { echo 'missing PVE credential in desktop keyring' >&2; exit 1; }
-pve() { sshpass -e ssh -o ConnectTimeout=10 "root@$pve_host" "$@"; }
+pve() { sshpass -e ssh -o HostKeyAlias="$pve_host_key_alias" -o StrictHostKeyChecking=yes -o ConnectTimeout=10 "root@$pve_host" "$@"; }
 fail() { printf 'PVE OpenTofu identity %s: %s\n' "$mode" "$*" >&2; exit 1; }
 
 if [[ $mode == check ]]; then

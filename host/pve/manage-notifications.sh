@@ -8,14 +8,17 @@ mode=${1:-}
   exit 2
 }
 
-pve_host=192.168.0.188
+# USB management uses a new address while credentials and the trusted host key retain the existing identity.
+pve_host=192.168.0.190
+pve_credential_host=192.168.0.188
+pve_host_key_alias=192.168.0.188
 endpoint=cloudflare-email
 sender=pve-alerts@alerts.kcd.one
 smtp_server=smtp.mx.cloudflare.net
 
 export DISPLAY=:0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
 export SSHPASS
-SSHPASS=$(secret-tool lookup homelab-pve-host "$pve_host" account root)
+SSHPASS=$(secret-tool lookup homelab-pve-host "$pve_credential_host" account root)
 [[ -n $SSHPASS ]] || { echo 'missing PVE credential in desktop keyring' >&2; exit 1; }
 
 token=
@@ -151,7 +154,7 @@ elif mode == "pause":
 PYEOF
 )
 remote_python_b64=$(printf '%s' "$remote_python" | base64 -w0)
-pve_password=$(secret-tool lookup homelab-pve-host "$pve_host" account root)
+pve_password=$(secret-tool lookup homelab-pve-host "$pve_credential_host" account root)
 [[ -n $pve_password ]] || { echo 'missing PVE credential in desktop keyring' >&2; exit 1; }
 
 payload=$(printf '%s\0%s' "$pve_password" "$token" | python3 -c '
@@ -168,6 +171,6 @@ print(json.dumps({
 unset pve_password token
 
 printf '%s' "$payload" |
-  sshpass -e ssh -F /dev/null -o ConnectTimeout=10 -o StrictHostKeyChecking=yes \
+  sshpass -e ssh -F /dev/null -o HostKeyAlias="$pve_host_key_alias" -o StrictHostKeyChecking=yes -o ConnectTimeout=10 \
     -o UserKnownHostsFile=/home/mpeter/.ssh/known_hosts "root@$pve_host" \
     "python3 -c \"\$(printf '%s' '$remote_python_b64' | base64 -d)\" '$mode'"
