@@ -1,7 +1,10 @@
 ---
-status: open
+status: superseded
 ---
 # VPN-safe migration — endpoint discovery hold
+
+Superseded by [original Group 7 resumption](2026-10-23-group7-acceptance.md):
+the operator cancelled this migration on October 23. Kept as history only.
 
 ## Objective and authority
 

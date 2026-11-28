@@ -1,7 +1,11 @@
 ---
-status: open
+status: superseded
 ---
 # Retained closure continuation — VPN-safe address replan
+
+Superseded by [original Group 7 resumption](2026-10-23-group7-acceptance.md).
+The operator cancelled the address migration on October 23; the dated direction
+below is historical and must not restart it. Original R04 evidence remains retained.
 
 ## Objective and authority
 

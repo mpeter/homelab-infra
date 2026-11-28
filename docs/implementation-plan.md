@@ -103,7 +103,10 @@ the relevant recovery tests pass for each implemented tier.
 
 ## Phase 3: network foundation
 
-- Select the internal domain, VLANs, subnets, reservations, and naming scheme.
+- The internal domain, VLANs, subnets, target reservations, and naming scheme
+  are selected in [the network plan](networking-plan.md) and [ADRs 0014–0015](decisions/0014-use-lab-kcd-one-for-internal-dns.md). Apply nothing until
+  task 7.2 has current controller/switch recovery evidence and the live
+  management uplinks are identified.
 - Record the Brocade model, firmware, console recovery method, and current
   running configuration.
 - Record the UniFi controller product, version, API surface, object IDs, and a
@@ -144,8 +147,10 @@ permitted and denied networks.
 - Before unique data enters the NAS, complete the deferred second-site copy
   and restore a representative file and appliance configuration from off-site.
 - Create the base AAP execution environment with pinned collections and tools.
-- Create a separate Brocade execution environment plus audit, backup, apply,
-  verify, and rollback job templates.
+- Prepare a separate Brocade execution environment plus reviewed repository-side
+  audit, backup, apply, verify, and rollback job definitions. Validate the audit
+  and backup entry points locally in that environment; register and verify
+  AAP-native templates and credential injection after Task 8.2 provisions AAP.
 - Import any pre-existing resource before declaring it managed.
 
 Completion evidence: a reviewed plan creates and destroys a disposable VM,

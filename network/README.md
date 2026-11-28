@@ -8,6 +8,10 @@ failure domains.
   ICX compatibility boundary.
 - [`unifi/README.md`](unifi/README.md) defines provider selection, import, and
   separate-state requirements.
+- [`config-backup-preflight/README.md`](config-backup-preflight/README.md) defines
+  capture/recovery acceptance and a synthetic local encryption rehearsal.
+- [`group-7-readiness.md`](group-7-readiness.md) separates recorded preparation
+  from remaining milestone acceptance and orders the next work.
 
 Exact endpoints, device identifiers, and controller exports belong in the
 ignored `inventory/local/` tree. Credentials belong in AAP credentials, an

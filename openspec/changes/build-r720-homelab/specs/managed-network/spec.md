@@ -15,8 +15,16 @@ Supported UniFi resources SHALL be imported into a separate OpenTofu state befor
 - **THEN** its identity is imported and a no-change plan is obtained before any desired-state update
 
 ### Requirement: Protected remote administration
-PVE and iDRAC SHALL remain off the public internet, with remote administration provided through a tested private access path and explicit permitted/denied network checks.
+PVE and iDRAC SHALL have no reachable management service from the public internet. Remote administration SHALL use the selected private access paths. Acceptance SHALL test the required source, destination, protocol and port combinations from both permitted and denied networks, and SHALL verify effective WAN exposure and controller/switch/host state against the accepted design.
 
 #### Scenario: Remote access acceptance
 - **WHEN** remote administration is enabled
-- **THEN** access succeeds through the authorized path and is denied from an unauthorized network
+- **THEN** every required permitted connection succeeds, every required denied connection fails, and external probes confirm that PVE and iDRAC management services are not reachable from the public internet
+
+#### Scenario: Segmented path is tested
+- **WHEN** a routed VLAN or firewall boundary is accepted
+- **THEN** its source/destination/protocol/port matrix has positive controls, expected allowed and denied results, current configuration read-back, and a verified management recovery path
+
+#### Scenario: Public exposure is checked
+- **WHEN** management isolation is accepted
+- **THEN** current WAN address, gateway forwarding and firewall policy, upstream exposure controls, and external reachability results support the conclusion that PVE and iDRAC management services are not publicly reachable

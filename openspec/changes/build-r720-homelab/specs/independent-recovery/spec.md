@@ -1,11 +1,15 @@
 ## ADDED Requirements
 
-### Requirement: Executable backup implementation plan
-The active change SHALL document a bounded, on-demand same-R720 backup implementation for the reproducible Fedora VM and encrypted PVE host-configuration bundle. The plan SHALL identify ownership, trusted endpoint prerequisites, a dedicated restricted target, capacity and key custody, encryption before transfer, preflight and failure behavior, verification of retained ciphertext, an isolated local restore procedure, and rollback. The plan SHALL distinguish reviewable design from a backup or restore that has actually run.
+### Requirement: Bounded same-host backup plan
+The active change SHALL document an on-demand same-R720 backup plan for the reproducible Fedora VM and encrypted PVE host-configuration bundle. The plan SHALL distinguish design from an executed backup or restore.
 
 #### Scenario: Plan accepted under current constraints
 - **WHEN** no second-site receiver exists and TrueNAS endpoint identity is not yet trusted
 - **THEN** the plan can still be reviewed and completed with those prerequisites and stop conditions explicit, without creating a backup job, sending credentials, or claiming recovery evidence
+
+#### Scenario: Backup plan is implemented later
+- **WHEN** the deferred backup plan is prepared for execution
+- **THEN** it defines ownership, trusted endpoint and restricted-target prerequisites, capacity and key custody, encryption before transfer, preflight and failure behavior, ciphertext verification, isolated restore, and rollback
 
 ### Requirement: Independent-recovery boundary
 Unique NAS or Fedora data SHALL NOT be promoted to this R720 until the deferred second-site backup and independent-restore gate passes. A local mirror, NAS pool, or same-host copy SHALL NOT satisfy that gate.
