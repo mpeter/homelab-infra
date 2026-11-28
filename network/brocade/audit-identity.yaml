@@ -1,0 +1,45 @@
+# Desired audit account; persisted-state verification recorded in inventory.
+identity:
+  username: homelab_audit
+  target: 192.168.0.251
+  local_account_only: true
+  privilege: 5
+  password_source: gnome_keyring
+  keyring_attributes:
+    service: brocade
+    host: 192.168.0.251
+    username: homelab_audit
+  maximum_password_length: 48
+  plaintext_secret_in_source: false
+preserve:
+  - Existing root account and its credential
+  - Existing login and enable AAA method lists
+  - Existing SSH server key and algorithms
+  - Existing VLANs, ports, routing and forwarding
+acceptance:
+  - Confirm account absence and no conflicting privilege overrides from fresh private captures
+  - Confirm exact target and responsive privileged serial rescue
+  - Compare complete running and startup captures before any account change
+  - Retrieve the generated secret from keyring before submitting it to the switch
+  - Keep console echo, user listings and configuration captures private
+  - Read back exactly one new local account at privilege 5
+  - Authenticate a fresh session as homelab_audit
+  - Verify all three fixed audit commands, pagination and complete capture boundaries
+  - Verify privileged EXEC configure terminal denial or exact release-observed unavailability with same-run root control
+  - Recheck root local enable authentication and unchanged forwarding configuration
+  - Recover newly encrypted configuration artifacts with independently held key material
+rollback:
+  - Remove only the newly created account if no consumer has adopted it
+  - Preserve root and all preexisting identities and AAA policy
+  - Verify exact configuration delta and fresh root access after rollback
+status:
+  applied: true
+  read_only_authorization_verified: true
+  exact_server_key_verified: true
+  server_key_verification_basis: operator_accepted_corroborated_lan_key
+  independent_console_or_direct_cable_export_verified: false
+  live_ee_capture_verified: true
+  persisted_state_verified: true
+  pending_persistence_record_present: false
+  state_acceptance_basis: reviewed_read_only_pending_reconciliation
+  current_observation: brocade_stable_audit_and_drive_recovery_2026_10_09

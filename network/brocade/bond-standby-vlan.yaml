@@ -1,0 +1,84 @@
+# Fixed applied standby delta for Task 7.5; physical failover acceptance remains open.
+target:
+  host: 192.168.0.251
+  model: ICX6610-48P
+  release: 08.0.30uT7f3
+  port: '1/2/6'
+  host_member: nic5
+  host_member_admin_state_before_change: down
+baseline:
+  running_and_startup_sha256: 97997daab378af8467dcb05244f2f9c03b2df33c694d373c1dc4a891cb4bbb3b
+  untagged_vlan: 132
+  vlan_name: DEFAULT-DECKPIN
+desired:
+  untagged_vlan: 1
+ownership:
+  configuration_owner: ansible_automation_platform
+  registration_after_task: '8.2'
+prepared_code:
+  configuration_engine: ../../ansible/network-jobs/bond_vlan.py
+  fixed_writer_transport: ../../ansible/network-jobs/bond_vlan_writer.py
+  membership_parser: ../../ansible/network-jobs/bond_vlan_membership.py
+  help_probe_orchestrator: ../../ansible/network-jobs/bond_vlan_probe.py
+  fixed_cycle_orchestrator: ../../ansible/network-jobs/bond_vlan_cycle.py
+  fixed_apply_orchestrator: ../../ansible/network-jobs/bond_vlan_apply.py
+  persistence_acceptance: ../../ansible/network-jobs/bond_vlan_persist.py
+  membership_observer: ../../ansible/network-jobs/bond_vlan_observation.py
+  operation_ledger: ../../ansible/network-jobs/bond_vlan_ledger.py
+  operational_entrypoint_supplied: false
+preserve:
+  - VLAN 132 and its name
+  - VLAN 132 tagged member 1/1/48
+  - All other VLAN memberships and port settings
+  - Existing accounts, AAA, SSH identity and routing
+  - Startup configuration until explicit verification and persistence
+firmware_help:
+  observation: brocade_bond_vlan_help_readback_2026_10_09
+  scope: vlan 132
+  forward: no untagged ethernet 1/2/6
+  inverse: untagged ethernet 1/2/6
+  accepts_carriage_return: true
+  queries_cancelled_before_execution: true
+  leaf_executed: false
+apply_gates:
+  - Fresh complete running/startup baseline and current off-host network recovery material
+  - Held privileged independent serial rescue and exclusion of concurrent switch writers
+  - Fresh host nic5 ownership, administrative-down state, cable correlation and port MTU
+  - Dedicated configuration identity with verified access to these exact command forms
+  - Fixed Ansible entrypoint with exact full-configuration delta and inverse checks
+  - Read-back proving port membership in VLAN 1; help alone does not prove implicit default membership
+  - No save or host activation before the unsaved delta is verified
+rollback_order:
+  - Restore and verify the original host interfaces before reverting the switch member
+  - Restore only 1/2/6 untagged membership in VLAN 132 and verify the complete original configuration
+status:
+  help_verified: true
+  exact_configuration_engine_tested: true
+  fixed_transport_parser_tested: true
+  dedicated_writer_vlan_help_verified: true
+  live_serialization_verified: true
+  default_vlan_membership_verified: true
+  inverse_execution_verified: true
+  apply_admitted: true
+  applied: true
+
+actual_change_restore:
+  observation: brocade_bond_vlan_actual_change_restore_2026_10_09
+  standby_moved_and_restored: true
+  original_running_startup_restored: true
+  automatic_cycle_completed: false
+  current_standby_untagged_vlan: 132
+  host_bond_applied: false
+  inverse_acknowledgement_parser_corrected: true
+
+
+actual_alignment_and_persistence:
+  alignment_observation: brocade_bond_vlan_alignment_2026_10_09
+  host_observation: pve_bond_activation_2026_10_09
+  persistence_observation: brocade_bond_vlan_persistence_2026_10_09
+  current_standby_untagged_vlan: 1
+  running_startup_match_desired: true
+  host_bond_applied: true
+  canonical_pending_absent: true
+  physical_member_disconnect_acceptance: false
+  task_7_5_complete: false

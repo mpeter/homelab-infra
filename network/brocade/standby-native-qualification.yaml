@@ -1,0 +1,96 @@
+# Scoped standby-only forward/inverse cycle verified; full trunk and task acceptance remain open.
+target:
+  host: 192.168.0.251
+  model: ICX6610-48P
+  release: 08.0.30uT7f3
+  port: '1/2/6'
+  observed_interface_prompt: SSH@headwater(config-if-e40000-1/2/6)#
+  help_observation: brocade_standby_native_preparation_readback_2026_10_10
+scope: One unsaved VLAN 10 on inactive standby; primary and gateway membership unchanged.
+preflight:
+  - Fresh full tested running/startup baseline and no pending operation
+  - PVE nic0 active at 10G; nic5 inactive and up at 40G
+  - Primary and gateway native VLAN 1 forwarding throughout
+  - Fresh privileged independent serial and current tested native recovery point
+  - Cancelled standby-context dual-mode 1 ? and no dual-mode 1 ? help verified
+  - Exact per-command transport and observer permit only reviewed standby deltas
+preparation:
+  configuration_observer: ../../ansible/network-jobs/standby_native_observation.py
+  fixed_transport: ../../ansible/network-jobs/standby_native_transport.py
+  guarded_step_engine: ../../ansible/network-jobs/empty_vlan_cycle.py
+  complete_membership_checker: ../../ansible/network-jobs/standby_native_membership.py
+  actual_empty_vlan_marker_qualified: true
+  empty_vlan_table_behavior: An empty configured VLAN has no member table and does not increase the installed member-table count.
+  runtime_timing: Reserve fresh serial proof after wiring is ready; the guarded cycle repeats complete observations before intent and after each command.
+  operational_checks_are_forwarding_evidence: false
+  integrated_step_engine_ready: true
+  actual_vlan_10_and_dual_mode_table_representation_qualified: true
+  native_snapshot_observation: brocade_standby_native_snapshot_and_inverse_2026_10_10
+  observed_native_configuration_leaf: ' dual-mode'
+  observed_native_member_representation: dual_mode_only
+  bounded_native_forwarding_settle_qualified: true
+  cycle_observation: brocade_standby_native35_cycle_2026_10_10
+  exact_native_settle_interval_measured: false
+  native_leaf_5_read_only_hold_seconds: 35
+  other_transition_leaf_hold_seconds: 3
+  hold_basis: Verified VLAN 1 IEEE 802.1D forward delay 15 seconds; two intervals plus 5 seconds margin before unchanged full observation.
+  hold_observation: brocade_stp_baseline_2026_10_10
+  timing_observation: brocade_native35_timing_preparation_2026_10_10
+  hold_acceptance_limit: Require later Forward, numeric PVID 1, complete membership and healthy host; a fixed hold does not measure exact settling time or prove its cause.
+  complete_forward_inverse_cycle_qualified: true
+candidate_forward_commands:
+  - configure terminal
+  - vlan 10 name LAB-MGMT by port
+  - tagged ethernet 1/2/6
+  - exit
+  - interface ethernet 1/2/6
+  - dual-mode 1
+  - exit
+  - exit
+required_observations:
+  - Tagging may temporarily remove standby native membership; observe this explicitly
+  - Raw acknowledgement, complete running/startup and actual link/member table after each leaf
+  - After dual-mode, actual VLAN 1 untagged/native membership and VLAN 10 tagged membership on standby
+  - Complete VLAN 1, 10 and 132 tables, including unchanged legacy membership
+  - Standby actual PVID/default VLAN evidence; infer neither from unchanged saved configuration
+  - Numeric PVID 1 required; arbitrary numeric PVID or N/A is not acceptance
+  - Host bond remains on nic0 and both links remain up at their accepted speeds
+  - PVE-source gateway, PiKVM, switch and NAS reachability throughout
+candidate_inverse_commands:
+  - configure terminal
+  - interface ethernet 1/2/6
+  - no dual-mode 1
+  - exit
+  - vlan 10
+  - no tagged ethernet 1/2/6
+  - no vlan 10
+  - exit
+inverse_limitations:
+  - Separate explicit cleanup and the later integrated standby-only inverse were verified; full trunk inverse acceptance remains open
+  - The earlier no-tagged inverse returned to parent configuration mode; observe the actual prompt
+  - Implicit VLAN 1 restoration and removal of every owned interface/VLAN leaf need actual read-back
+  - Do not blindly append commands if the observed mode differs
+acceptance:
+  - Complete baseline restored with native membership and both carriers verified
+  - Durable completion before pending clear; no save or automatic retry
+  - Inactive-member membership acceptance does not prove traffic traverses that member
+constraints:
+  - No primary or gateway tag, UniFi write, host bond selection change or persistence
+  - Abort additional forward leaves if a working path or either carrier degrades
+status:
+  candidate_prepared: true
+  transport_and_delta_observer_ready: true
+  live_admission: false
+  executed: true
+  complete_forward_inverse_cycle_qualified: true
+  partial_forward_tag_observed: true
+  native_mode_command_sent: true
+  native_membership_snapshot_verified: true
+  explicit_inverse_cleanup_verified: true
+  transient_standby_carrier_drop_observed: true
+  transient_carrier_cause_verified: false
+  native_preservation_qualified: true
+  inverse_qualified: true
+  actual_standby_forwarding_qualified: false
+  task_7_5_complete: false
+  task_7_6_complete: false
