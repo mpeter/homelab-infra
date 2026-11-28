@@ -1,5 +1,5 @@
 ---
-status: open
+status: closed
 ---
 # Continue retained closure acceptance
 

@@ -30,6 +30,12 @@ The R720 is a single-host Proxmox lab intended to become a Fedora development pl
 
 8. **Defer the optional physical maintenance.** On 2026-10-05, the operator removed the DIMM expansion and alternate firmware boot-path exercise (former tasks 6.1 and 6.2) from this active change. Their follow-up gates are tracked in the [DIMM backlog item](../../../.backlog/2026-10-05-complete-r720-dimm-expansion-after-module-identification.md) and [boot/recovery backlog item](../../../.backlog/2026-10-05-document-and-prove-independent-r720-boot-and-recovery.md). The current plan does not imply either physical action.
 
+9. **Maintain the tested UniFi provider patch.** The operator selected the community 0.59.0 provider with the versioned deprecated-WLAN null-plan fix rather than waiting for upstream. [ADR 0016](../../../docs/decisions/0016-propose-community-unifi-provider-with-builtin-exclusions.md) records project-scoped distribution, ownership exclusions, and replacement gates. This selects the implementation path; actual protected state recovery, persistent adoption, and no-change acceptance remain required.
+
+10. **Separate PVE management from guest data forwarding.** [ADR 0018](../../../docs/decisions/0018-separate-pve-management-over-usb-ethernet.md) selects the existing USB Ethernet connected directly to UniFi for host administration, retaining the accepted 10G/40G bond for guest/NAS traffic. The paired VLAN 10 cutover and PVE isolation checks passed on October 12. Remaining Group 7 gates include broader routed/firewall acceptance, primary-link recovery, iDRAC isolation, and complete desired/live reconciliation.
+
+11. **Treat Group 7 as a milestone within the umbrella change.** This OpenSpec change includes Groups 1–9 and remains in progress after Group 7 closes. The milestone-7 goal ends after tasks 7.2, 7.6 and 7.7 pass and their owned delivery is verified; tasks 8–9 remain later work and must not be marked complete or archived as part of that checkpoint. Current task status lives in `tasks.md`; dated evidence chronology lives in `evidence-log.md` and the inventory.
+
 ## Risks / Trade-offs
 
 - **Single-host outage affects every local service** → Keep off-host configuration, state, secrets recovery, and backups; rehearse host-loss recovery.
@@ -54,4 +60,4 @@ Rollback is stage-specific: use saved host configuration and console recovery fo
 ## Open Questions
 
 - The deferred backup implementation still needs an actual second-site receiver, NAS replication format, retention, and full-VM archive method. The backlog item holds those decisions and their destination-verified restore gate; this change can finish without inventing them.
-- What live memory/SEL state, final VM allocations, internal domain/VLAN plan, UniFi provider, and OpenShift entitlement are confirmed at their respective gates?
+- What live memory/SEL state, final VM allocations, UniFi provider, and OpenShift entitlement are confirmed at their respective gates?

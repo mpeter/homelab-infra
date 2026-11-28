@@ -243,3 +243,82 @@ the operator's current `192.168` management view. The R8 live attempt stays on
 hold while the accepted successor topology and source bindings are established.
 Do not repin the old packet, manufacture preflight success or repeat persistence
 to make the proposal appear qualified.
+
+## Original Group 7 resumption — October 23
+
+The operator cancelled the address migration and approved resuming original
+Group 7 acceptance on the existing `10.72` addressing. This supersedes the
+successor-address dependency above, not the custody, rescue or live-window gates.
+No migration address setter or firewall witness creation ran. The work VPN's
+saved policy remains unchanged; its current connection state is operator-owned.
+
+At source revision `af00e3faf87023cdb2c961a98fa801163a8cfc75`, bounded read-only
+checks established:
+
+- The unchanged PVE paired parent collector passed on `10.72.10.10`, and its
+  retained sample passed the full active-40G validator. USB `nic1` owns management
+  and the default route; `nic5` remains active; VMs 100/200 are running. Installed
+  interfaces hash remains `b1f388009711d016900a60f01f5d94e68b2be3c7e61e9e4347d8b02d2cfea579`.
+  This clears the earlier PVE-connectivity blocker only at the observation time.
+- The corrected-source audit observer ran in the retained pinned execution
+  environment and passed strict primary-down operational checks and all six VLAN
+  membership checks. Running/startup still match
+  `01b4a646e764f2874a2310b7e0efd1622f779f230d1d77a41a176b720a327eff`.
+  No switch configuration command was sent. A missing workstation pin and failed
+  OpenSSH keyscan preceded this accepted read; a public-key handshake matched
+  the already-accepted fingerprint before the audit observer authenticated.
+- The frozen serial `show version` invocation passed, ended its runner and
+  removed its source stage without retained pending state. Its artifacts were
+  copied and byte-verified outside the worktree. This is actual serial-command
+  evidence, not an outage test, restore test or full rescue acceptance. Its first
+  local launch failed before remote contact because the new worktree lacked the
+  private PiKVM pin; the exact retained hash-matched pin resolved that failure.
+- Both documented local recovery-key paths were absent. Ordinary personal Drive
+  downloads independently recovered the key and native-backup ciphertext. Fresh
+  in-memory decryption verified both archive members, the native payload hash and
+  the masked configuration against the current switch baseline. No configuration
+  was extracted to disk, imported or reboot-tested; no keyring fallback was used.
+- Independent custody review verified all 1,661 archived preservation-manifest
+  entries, the original operation identity, the corrected replay and all 37
+  resident source pins. The original active root and marker remain absent;
+  their disappearance is still unexplained. No custody release is inferred.
+
+Private receipts are under
+`homelab-infra-audit-evidence/closure-continuation-2026-10-23-group7-resume/`:
+`pve-current-parent.json`, `switch-readonly-execution.json`,
+`serial-proof-execution-v2.json`, `serial-proof-custody.json` and
+`native-backup-current-recoverability-v2.json`. Initial failed receipts remain
+unchanged beside the passing continuations. These observations do not extend
+the ten-minute switch admission lifetime or qualify guest traffic.
+
+**Next gate:** obtain explicit acceptance of the preserved October 16 attempt as
+failed-and-restored, still unqualified, with the active-root disappearance left
+unexplained. This must not delete/adopt the archive, reconstruct its pending slot
+or reuse its one-attempt authorization. Then prepare and independently review a
+distinct current-revision packet, establish exclusive ownership and remaining
+bypass/rescue requirements, and obtain its exact live window before collecting
+fresh schema-2 admission. Keep the existing 1,800/600/212/20-second budget and both
+guest proofs. No new trunk cycle or live qualification was performed here.
+
+## Custody disposition — November 27
+
+On 2026-11-27 the operator accepted the disposition requested above, as worded:
+the October 16 attempt (operation
+`e8a53069b33dc67f75a5e8002804eb4769eba01c6acb23e9fbe2ad2bf59cb4a8`) stays on
+record as failed-and-restored and unqualified; its archive stays intact; the
+disappearance of the original active root and marker remains unexplained; and a
+separate future attempt may be prepared. That attempt gets its own operation
+identity and slot. It does not release, recreate, adopt or reuse the original
+slot or its one-attempt authorization.
+
+This disposition authorizes preparation only. A future attempt still needs a
+current-revision packet with independent review, exclusive ownership and
+bypass/rescue proof, an exact live window approved by the operator, and fresh
+schema-2 admission collected inside that window. The 1,800/600/212/20-second
+budgets and both guest proofs (held and post-inverse) are unchanged.
+
+On 2026-11-17 a workstation cleanup snapshotted the abandoned native-recovery,
+VPN-safe-baseline and resume worktrees to `archive/*-20261117` branches, Git
+stashes and private tarballs under `~/.local/share/worktree-archive/`, including
+their ignored `inventory/local/` receipts. The October 16 archive is among the
+preserved files; nothing was deleted from it.

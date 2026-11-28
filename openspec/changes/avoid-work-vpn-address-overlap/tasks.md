@@ -1,5 +1,17 @@
 # Tasks
 
+## Cancelled — 2026-10-23
+
+The operator cancelled the VPN-overlap migration and then approved resuming the
+original `build-r720-homelab` Group 7 acceptance on existing addressing. Do not
+apply this change or resume its witness attempts without new explicit direction.
+No migration address setter or firewall witness creation ran. The PVE source
+stage was archived outside its execution path; recovery evidence, the rotated
+key and backups remain preserved. The work VPN was reconnected without policy
+changes, then disconnected through the desktop; no route exception was added.
+The original `10.72`/work-VPN overlap remains. The authorization and checkboxes
+below are historical, not current execution authority or migration acceptance.
+
 Planning validation alone is not permission to implement/apply. On October 21,
 the operator approved the exact allocation and complete migration of affected
 active networks, including discovered service/storage consumers and fresh R04
