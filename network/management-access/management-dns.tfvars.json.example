@@ -1,0 +1,7 @@
+{
+  "management_dns_records": {
+    "pve01.lab.kcd.one": "10.72.10.10",
+    "idrac01.lab.kcd.one": "10.72.10.11",
+    "nas01.lab.kcd.one": "192.168.0.186"
+  }
+}

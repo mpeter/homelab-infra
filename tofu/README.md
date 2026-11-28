@@ -56,3 +56,13 @@ preserving its other configuration. `--nas-attach` accepts the installer
 state, while `--nas-reattach` accepts only the installed-guest state with the
 installer ISO detached and `scsi0` first; both require the VM to stay stopped
 and preserve every other VM property.
+
+The [prepared UniFi root](unifi/README.md) pins the maintained community
+provider patch and a distinct encrypted local backend. It now manages the
+existing Default network and WLAN after state-only imports and a verified
+whole-root no-change plan. Actual Drive ciphertext/key recovery passed for the
+current two-resource state, including recovered-state-only baseline reconstruction
+and a normal-TLS no-change plan. Task 7.3 passed independent acceptance. Separate
+Drive package/key recovery verified the frozen configuration and provider;
+local runtime and audit-credential prerequisites remain, so full workstation-loss
+recovery is unproven. See the root documentation for dated evidence and limits.

@@ -1,0 +1,71 @@
+--- a/unifi/wlan_resource.go
++++ b/unifi/wlan_resource.go
+@@ -383,8 +383,9 @@
+ 					"neither read nor written and always reads back null.",
+ 				DeprecationMessage: "bandsteering_mode has moved off the WLAN object; set it " +
+ 					"on unifi_device instead. This attribute is ignored.",
+-				Optional: true,
+-				Computed: true,
++				Optional:      true,
++				Computed:      true,
++				PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
+ 				Validators: []validator.String{
+ 					stringvalidator.OneOf("off", "equal", "prefer_5g"),
+ 				},
+--- /dev/null
++++ b/unifi/wlan_import_null_plan_test.go
+@@ -0,0 +1,54 @@
++package unifi
++
++import (
++	"context"
++	"testing"
++
++	"github.com/hashicorp/terraform-plugin-framework/resource"
++	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
++	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
++	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
++	"github.com/hashicorp/terraform-plugin-framework/types"
++	"github.com/hashicorp/terraform-plugin-go/tftypes"
++)
++
++func TestWLANImportedNullBandSteeringPlan(t *testing.T) {
++	ctx := context.Background()
++	var response resource.SchemaResponse
++	(&wlanFrameworkResource{}).Schema(ctx, resource.SchemaRequest{}, &response)
++	attribute := response.Schema.Attributes["bandsteering_mode"].(schema.StringAttribute)
++	existing := tftypes.NewValue(tftypes.Object{AttributeTypes: map[string]tftypes.Type{
++		"id": tftypes.String, "bandsteering_mode": tftypes.String,
++	}}, map[string]tftypes.Value{
++		"id":                tftypes.NewValue(tftypes.String, "existing"),
++		"bandsteering_mode": tftypes.NewValue(tftypes.String, nil),
++	})
++	for _, tc := range []struct {
++		name   string
++		config types.String
++		plan   types.String
++		want   types.String
++	}{
++		{"imported null remains known", types.StringNull(), types.StringUnknown(), types.StringNull()},
++		{"unknown configuration stays unknown", types.StringUnknown(), types.StringUnknown(), types.StringUnknown()},
++		{"configured value is not rewritten", types.StringValue("off"), types.StringValue("off"), types.StringValue("off")},
++	} {
++		t.Run(tc.name, func(t *testing.T) {
++			req := planmodifier.StringRequest{
++				State: tfsdk.State{Raw: existing}, StateValue: types.StringNull(),
++				ConfigValue: tc.config, PlanValue: tc.plan,
++			}
++			result := planmodifier.StringResponse{PlanValue: tc.plan}
++			for _, modifier := range attribute.PlanModifiers {
++				modifier.PlanModifyString(ctx, req, &result)
++				req.PlanValue = result.PlanValue
++			}
++			if result.Diagnostics.HasError() {
++				t.Fatal(result.Diagnostics)
++			}
++			if !result.PlanValue.Equal(tc.want) {
++				t.Fatalf("plan = %v, want %v", result.PlanValue, tc.want)
++			}
++		})
++	}
++}
