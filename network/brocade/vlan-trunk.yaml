@@ -1,0 +1,165 @@
+# Task 7.6 desired L2 transport; empty, standby tag and native cycles qualified, full apply pending.
+target:
+  host: 192.168.0.251
+  model: ICX6610-48P
+  release: 08.0.30uT7f3
+baseline:
+  running_and_startup_sha256: 8ba673bd4d2c842085b4fba39ff278192352c69926ab0c1c6b1c362edcfac2cd
+  observation: brocade_current_forwarding_readback_2026_10_09
+  current_native_custody: brocade_saved_bond_native_custody_2026_10_10
+  current_native_restore: brocade_post_bond_native_restore_acceptance_2026_10_10
+command_preview: vlan-trunk-commands.md
+firmware_help:
+  observation: brocade_trunk_help_readback_2026_10_10
+  query_count: 14
+  all_queries_cancelled: true
+  configuration_unchanged: true
+  tagged_help_context: existing_vlan_132
+  new_vlan_execution_or_serialization_verified: false
+ownership:
+  switch_configuration: ansible_automation_platform
+  routed_networks_and_firewall: separate_unifi_opentofu_state
+native_mode_help:
+  observation: brocade_native_mode_help_readback_2026_10_10
+  selected_port: '1/2/2'
+  queries: ['dual-mode ?', 'dual-mode 1 ?', 'no dual-mode ?']
+  all_queries_cancelled: true
+  whole_configuration_unchanged: true
+  actual_dual_mode_leaf_executed: false
+  native_preservation_qualified: false
+next_native_qualification:
+  candidate: standby-native-qualification.yaml
+  selected_port: '1/2/6'
+  selected_member_must_be_inactive: true
+  transport_and_delta_observer_ready: true
+  scoped_forward_inverse_cycle_qualified: true
+  observation: brocade_standby_native35_cycle_2026_10_10
+  full_trunk_qualified: false
+  live_admission: false
+ports:
+  primary_r720: '1/2/2'
+  standby_r720: '1/2/6'
+  toward_gateway: '1/3/1'
+  gateway_direction_evidence: gateway and iDRAC MAC learning on this port in VLAN 1
+  controller_port_association:
+    device_mac: '60:22:32:81:25:a5'
+    port: 11
+    speed_mbps: 10000
+    evidence: unifi_lab_port_topology_readback_2026_10_09
+    direct_physical_cable_trace_verified: false
+preserve:
+  - Native untagged VLAN 1 on all three ports and current management paths
+  - Legacy VLAN 132 including its tagged 1/1/48 member
+  - Existing port MTUs and all unrelated port/VLAN/account/AAA/route settings
+routed_vlan_transport:
+  vlans:
+    - {id: 10, purpose: management, proposed_switch_name: LAB-MGMT}
+    - {id: 20, purpose: development, proposed_switch_name: LAB-DEV}
+    - {id: 30, purpose: disposable_labs_and_openshift, proposed_switch_name: LAB-LAB}
+    - {id: 40, purpose: shared_services, proposed_switch_name: LAB-SERVICES}
+  tagged_ports: ['1/2/2', '1/2/6', '1/3/1']
+  gateway_owner: UDM
+  switch_layer_3_interfaces: none
+storage_vlan_50:
+  topology: local PVE-to-NAS virtual bridge path
+  gateway: none
+  dhcp: none
+  physical_uplink_extension: not_selected
+  note: bridge admission of VLAN 50 does not authorize routing it or extending it onto the household uplink
+empty_vlan_qualification:
+  scope: unsaved empty VLAN 10 create/delete; no port membership or persistence
+  runner: ../../ansible/network-jobs/empty_vlan_cycle.py
+  transport: ../../ansible/network-jobs/empty_vlan_transport.py
+  commands:
+    - configure terminal
+    - vlan 10 name LAB-MGMT by port
+    - exit
+    - no vlan 10
+    - exit
+  preflight:
+    - Exact full running/startup match to the saved bond baseline
+    - Shared persistence lock held and no existing pending operation
+    - Strict pinned SSH root access and held independent privileged serial
+    - Current encrypted native destination readback and fresh exact local decryption
+    - Prior native import/boot evidence retained as historical, not current-point acceptance
+  readback:
+    - Only empty VLAN 10 after creation; no tagged, untagged or Layer 3 leaves
+    - Startup remains the exact baseline after every command
+    - Whole running/startup return to the exact baseline after deletion
+    - Unknown command outcome retains pending and requires read-only reconciliation
+  reload_rescue: held serial can reload unchanged startup; no automatic reload is authorized by this probe
+  current_native_point_import_boot_tested: true
+  current_native_restore_observation: brocade_post_bond_native_restore_acceptance_2026_10_10
+  qualified: true
+  observation: brocade_empty_vlan_qualification_2026_10_10
+  qualified_scope: VLAN 10 empty create/delete only; tagged membership and full trunk remain unqualified
+standby_tagged_qualification:
+  scope: unsaved VLAN 10 add/remove tag on standby 1/2/6, then delete VLAN
+  runner: ../../ansible/network-jobs/empty_vlan_cycle.py
+  api: run_standby_tagged_cycle
+  transport_api: StandbyTaggedTransport
+  commands:
+    - configure terminal
+    - vlan 10 name LAB-MGMT by port
+    - tagged ethernet 1/2/6
+    - no tagged ethernet 1/2/6
+    - no vlan 10
+    - exit
+  observed_serializer: tagged ethe
+  observed_inverse_mode: parent configuration mode
+  qualified: true
+  observation: brocade_standby_tagged_vlan_qualification_2026_10_10
+  full_trunk_or_forwarding_qualified: false
+apply_prerequisites:
+  - Restore primary 1/2/2 carrier and require current primary, standby and gateway link/speed observations
+  - Qualify native VLAN 1 preservation from actual membership and PVID reads; configuration equality alone is insufficient
+  - Retain verified Task 7.5 each-member physical disconnect/reconnect evidence and recheck current carriers
+  - Exact controller-facing physical port and supported profile/read-back
+  - Fresh encrypted rescue capture for the newly saved switch baseline
+  - Held independent serial and tested restoration for the selected baseline
+  - Exact full configuration diff, pinned firmware help/command qualification and inverse
+  - UniFi network and firewall desired-state plan with actual import/no-change baseline; operator lifted the October 10 maintenance window
+  - Separate bounded VLAN-aware bridge apply/rollback anchored to accepted USB management 192.168.0.190 and the current guest bond
+status:
+  tag_only_full_cycle_ready: false
+  primary_link_restore_required: false
+  primary_restoration_observation: brocade_primary_startup_reload_recovery_2026_10_10
+  native_vlan_preservation_during_tagging_verified: false
+  applied: false
+  command_qualification_complete: false
+  actual_tagged_forwarding_verified: false
+  task_7_6_complete: false
+
+full_native_preparation:
+  status: current_read_only_qualification_pending
+  consult_scope: Per-port native transition, additional tags and inverse; advice is not firmware qualification
+  management_path: PVE nic1 192.168.0.190 directly connected to UniFi; guest traffic remains on bond0
+  host_baseline_sha256: f093d674c3b5eda50e9fd13f17854f72d4d26ad8db29b16ac6a2790614552b5c
+  fixed_ports: ['1/2/6', '1/2/2', '1/3/1']
+  next_read_only_checks:
+    - Complete current running/startup baseline and VLAN 1/132 membership
+    - Cancelled dual-mode 1 and inverse help with actual primary/gateway interface prompts
+    - Actual runner MAC learning and gateway forwarding path
+    - Current bond active member, failover settings and full guest configuration
+    - Fresh privileged independent switch serial and timeout evidence
+  qualification_sequence:
+    - Standby-only additional tagged VLAN and exact inverse qualification before the primary or uplink
+    - Verify guest traversal on the qualified standby before modifying the primary
+    - Qualify primary transition with the standby carrying guest traffic
+    - Use an independent serial writer for the gateway transition if its change interrupts SSH
+  transition_policy: Tagging may remove native membership until dual-mode is applied; intermediate states must be measured and bounded, never reported as uninterrupted forwarding
+  final_acceptance: All three ports Up/Full/Forward with PVID 1, exact tagged membership and actual guest traffic; unchanged startup until explicit persistence
+  old_tag_only_runner_admitted: false
+  gateway_serial_writer_ready: false
+  full_cycle_qualified: false
+
+primary_gateway_native_help:
+  observation: brocade_primary_gateway_native_help_2026_10_10
+  observed_primary_prompt: 'SSH@headwater(config-if-e10000-1/2/2)#'
+  observed_gateway_prompt: 'SSH@headwater(config-if-e10000-1/3/1)#'
+  query_count: 4
+  all_queries_cancelled: true
+  complete_configuration_unchanged: true
+  writer_workstation_mac_learned_port: '1/3/1'
+  gateway_serial_writer_required: true
+  native_transition_executed: false

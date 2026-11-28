@@ -1,0 +1,11 @@
+[Unit]
+Description=Check PVE certificate health and renewal task results every fifteen minutes
+
+[Timer]
+OnCalendar=*-*-* *:0/15:00
+Persistent=true
+AccuracySec=30s
+Unit=pve-certificate-monitor.service
+
+[Install]
+WantedBy=timers.target

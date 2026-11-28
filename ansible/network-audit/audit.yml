@@ -1,0 +1,71 @@
+---
+- name: Fixed Brocade read-only audit candidate
+  hosts: all
+  gather_facts: false
+  become: false
+  vars:
+    ansible_connection: ansible.netcommon.network_cli
+    ansible_network_os: homelab_icx
+    ansible_network_cli_ssh_type: paramiko
+    ansible_host_key_checking: true
+    ansible_ssh_host_key_checking: true
+    ansible_persistent_log_messages: false
+    ansible_user: "{{ lookup('ansible.builtin.env', 'BROCADE_AUDIT_USER') }}"
+    ansible_password: "{{ lookup('ansible.builtin.env', 'BROCADE_AUDIT_PASSWORD') }}"
+    audit_pager: '--More--, next page: Space, next line: Return key, quit: Control-c'
+    audit_pager_limit: 128
+  pre_tasks:
+    - name: Require launcher-provided private inputs before transport
+      ansible.builtin.assert:
+        that:
+          - ansible_host == '192.168.0.251'
+          - ansible_user | length > 0
+          - ansible_user | lower != 'root'
+          - ansible_password | length > 0
+          - lookup('ansible.builtin.env', 'BROCADE_AUDIT_OUTPUT') | length > 0
+          - lookup('ansible.builtin.env', 'ANSIBLE_HOST_KEY_AUTO_ADD') == 'False'
+          - lookup('ansible.builtin.env', 'ANSIBLE_HOST_KEY_CHECKING') == 'True'
+      no_log: true
+  tasks:
+    - name: Capture complete fixed reads with bounded pager answers
+      block:
+        - name: Enable only the audit account using its own local credential
+          ansible.netcommon.cli_command:
+            command: enable
+            prompt:
+              - 'User Name:\s*$'
+              - 'Password:\s*$'
+            answer:
+              - "{{ ansible_user }}"
+              - "{{ ansible_password }}"
+            check_all: true
+          changed_when: false
+          no_log: true
+        - name: Read only the previously captured firmware commands
+          ansible.netcommon.cli_command:
+            command: "{{ item }}"
+            prompt: "{{ [((audit_pager | regex_escape) ~ '\\Z')] * audit_pager_limit }}"
+            answer: "{{ [' '] * audit_pager_limit }}"
+            check_all: true
+            newline: false
+          loop:
+            - show version
+            - show running-config
+            - show configuration
+          register: audit_responses
+          changed_when: false
+          no_log: true
+        - name: Validate and store command output privately and exclusively
+          ansible.builtin.command:
+            argv:
+              - /usr/bin/python3
+              - "{{ playbook_dir }}/capture.py"
+            stdin: "{{ audit_responses.results | to_json }}"
+          delegate_to: localhost
+          vars:
+            ansible_connection: local
+          changed_when: false
+          no_log: true
+      always:
+        - name: Close this persistent connection
+          ansible.builtin.meta: reset_connection

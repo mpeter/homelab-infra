@@ -1,0 +1,42 @@
+# One bounded recovery attempt after port bounces and operator reseating.
+target:
+  host: 192.168.0.251
+  model: ICX6610-48P
+  release: 08.0.30uT7f3
+reason: Primary 10G remains down; standby carries management. Fault cause remains unverified.
+baseline:
+  running_and_startup_sha256: 8ba673bd4d2c842085b4fba39ff278192352c69926ab0c1c6b1c362edcfac2cd
+  tested_native_restore: brocade_post_bond_native_restore_acceptance_2026_10_10
+preflight:
+  - Fresh complete running and startup equality to the tested baseline
+  - Native VLAN 1 on primary, standby and gateway; standby 40G and gateway 10G up
+  - Independent PiKVM privileged serial prompt and continuous boot capture
+  - Verified encrypted native recovery point and independent recovery credential
+  - No outstanding operation; durable intent before the single reload send
+commands:
+  - reload
+confirmations:
+  - Answer y without Enter only to the observed Are you sure? prompt
+  - Answer y without Enter only to the observed continue-without-saving prompt
+constraints:
+  - No write memory, startup import, firmware, host configuration or UniFi change
+  - No automatic second reload or repeated command after an uncertain response
+  - Preserve pending intent until fresh boot and configuration read-back completes
+expected_disruption: Both R720 switch links drop during boot; laptop and PiKVM bypass the switch.
+boot_observation_budget_seconds: 600
+readback:
+  - Serial boot completes; original root and audit authentication work
+  - Full running and startup configuration equals the pre-reload baseline
+  - Read actual primary and standby carrier, speed and native membership
+  - PVE bond, host interfaces hash and same-source management reachability checked
+failure_action: Stop further reloads, retain uncertain intent and inspect independent serial. A remaining carrier fault needs cable-lane or host diagnosis.
+status:
+  prepared: true
+  executed: true
+  primary_carrier_recovered: true
+  observed_at: '2026-10-10T02:57:00.266229+00:00'
+  observation: brocade_primary_startup_reload_recovery_2026_10_10
+  complete_baseline_and_original_access_verified: true
+  fault_cause_verified: false
+  task_7_5_complete: false
+  task_7_6_complete: false

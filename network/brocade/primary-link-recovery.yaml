@@ -1,0 +1,44 @@
+# One-time unsaved recovery of the already-down primary; no trunk or standby change.
+target:
+  host: 192.168.0.251
+  model: ICX6610-48P
+  release: 08.0.30uT7f3
+  port: '1/2/2'
+reason: Primary lost carrier during the unsaved trunk exercise and remains down after configuration reconciliation.
+operator_cable_change_reported: false
+baseline:
+  running_and_startup_sha256: 8ba673bd4d2c842085b4fba39ff278192352c69926ab0c1c6b1c362edcfac2cd
+  native_restore: brocade_post_bond_native_restore_acceptance_2026_10_10
+commands:
+  - configure terminal
+  - interface ethernet 1/2/2
+  - disable
+  - enable
+  - exit
+  - exit
+preflight:
+  - Fresh exact complete running/startup baseline; no pending operation
+  - Primary down; standby up at 40G and gateway up at 10G with native PVID 1
+  - PVE reachable through active standby; host interfaces unchanged
+  - Held privileged independent serial, strict pinned SSH and current native recovery proof
+readback:
+  - Startup unchanged after every command
+  - Only transient primary interface disable leaf allowed; every unrelated line preserved
+  - Enable removes that leaf and returns the exact full baseline
+  - Fresh switch link and host bond reads establish whether primary actually recovers
+recovery:
+  uncertain_outcome: Stop, retain durable intent and inspect through independent serial; do not replay disable.
+  verified_disabled_primary: Enable only the exact owned disabled port after fresh state read.
+  unchanged_startup: Existing tested startup remains available; no automatic switch reload.
+constraints:
+  - No startup save, standby or gateway interface change, trunk tagging, host reload, or UniFi write
+  - One attempt; a failure does not establish the fault cause or authorize further resets
+status:
+  prepared: true
+  executed: true
+  commands_completed_and_baseline_restored: true
+  observed_at: '2026-10-10T02:30:10.293036+00:00'
+  observation: primary_link_reset_readback_2026_10_10
+  primary_carrier_recovered: false
+  task_7_5_complete: false
+  task_7_6_complete: false

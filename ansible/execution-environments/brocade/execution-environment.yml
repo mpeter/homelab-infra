@@ -1,0 +1,22 @@
+---
+version: 3
+images:
+  base_image:
+    name: registry.fedoraproject.org/fedora@sha256:ba35579e107f26a4c2c000390fb3ff549f3858a9584a6b5a35f7fa51f54de309
+dependencies:
+  ansible_core:
+    package_pip: ansible-core==2.21.4
+  ansible_runner:
+    package_pip: ansible-runner==2.4.3
+  python_interpreter:
+    package_system: python3-3.14.7-1.fc44
+    python_path: /usr/bin/python3
+  galaxy: requirements.yml
+  python: requirements.txt
+  system:
+    - gnupg2-2.4.9-16.fc44 [platform:rpm]
+  exclude:
+    all_from_collections:
+      - community.network
+      - ansible.netcommon
+      - ansible.utils

@@ -1,0 +1,24 @@
+---
+version: 3
+images:
+  base_image:
+    name: registry.fedoraproject.org/fedora@sha256:ba35579e107f26a4c2c000390fb3ff549f3858a9584a6b5a35f7fa51f54de309
+dependencies:
+  python_interpreter:
+    package_system: python3.11-3.11.16-1.fc44.x86_64
+    python_path: /usr/bin/python3.11
+additional_build_files:
+  - src: requirements-py311.lock
+    dest: idrac
+  - src: ../../../inventory/local/openmanage-preparation-2026-10-09/dellemc-openmanage-7.6.1.tar.gz
+    dest: idrac
+additional_build_steps:
+  append_base:
+    - COPY _build/idrac /opt/idrac-build
+    - RUN echo '8602c34566980067b65409aa00739fd249cade9ffeaeaaf14814b217062e93df  /opt/idrac-build/dellemc-openmanage-7.6.1.tar.gz' | sha256sum --check --strict
+    - RUN $PYCMD -m pip install --no-cache-dir --require-hashes -r /opt/idrac-build/requirements-py311.lock
+    - RUN /usr/local/bin/ansible-galaxy collection install /opt/idrac-build/dellemc-openmanage-7.6.1.tar.gz --collections-path /usr/share/ansible/collections --no-deps
+  append_final:
+    - ENV SSL_CERT_FILE=/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem REQUESTS_CA_BUNDLE=/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem
+options:
+  user: '65534'

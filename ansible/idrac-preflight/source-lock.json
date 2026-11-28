@@ -1,0 +1,92 @@
+{
+  "collection": "dellemc.openmanage",
+  "version": "7.6.1",
+  "status": "offline candidate, not admitted for live jobs",
+  "repository_commit": "679b094ee139f8900ba844721a8df116d33af962",
+  "source_url": "https://codeload.github.com/dell/dellemc-openmanage-ansible-modules/tar.gz/refs/tags/v7.6.1",
+  "source_sha256": "ab4932baceea761814b5ac1f06dad1f65ee014d95ceed8ee22d64a33a8a8e3d2",
+  "source_bytes": 713479,
+  "galaxy_distribution_hash_verified": false,
+  "python_dependency_lock_complete": true,
+  "live_admitted": false,
+  "python_dependency_lock": {
+    "path": "requirements-py311.lock",
+    "sha256": "239ed8415b5dbfb13f0a4e82bc6268343193adb2e296e39975b8f8f1df440f66",
+    "scope": "Linux x86_64 / CPython 3.11; offline candidate only",
+    "verified_python": "3.11.16",
+    "ansible_core": "2.15.13",
+    "omsdk": "1.2.509",
+    "hash_enforced_replay_passed": true,
+    "driver_discovery_passed": true,
+    "synthetic_tls_cases_passed": 6,
+    "ee_built": true,
+    "live_inventory_or_scp_verified": false
+  },
+  "execution_environment_candidate": {
+    "definition": "../execution-environments/idrac/execution-environment.yml",
+    "workload_lock": "../execution-environments/idrac/requirements-py311.lock",
+    "workload_lock_sha256": "27857fc3904997ade83e86b7eab442edc444f7618d0e4376888d558f728ea70e",
+    "workload_package_count": 28,
+    "local_image_id": "611b428033f099ccd2c7929975f4ec21fed45e3718da3e02ef7939c3760df6ab",
+    "ansible_builder": "3.1.1",
+    "base_image": "registry.fedoraproject.org/fedora@sha256:ba35579e107f26a4c2c000390fb3ff549f3858a9584a6b5a35f7fa51f54de309",
+    "offline_smoke_passed": true,
+    "synthetic_tls_cases_passed": 6,
+    "runner_localhost_probe_passed": true,
+    "fully_reproducible_image_claimed": false,
+    "registry_published": false,
+    "aap_admitted": false,
+    "live_inventory_or_scp_verified": false
+  },
+  "native_uri_preparation": {
+    "module": "ansible.builtin.uri",
+    "ansible_core": "2.15.13",
+    "local_image_id": "611b428033f099ccd2c7929975f4ec21fed45e3718da3e02ef7939c3760df6ab",
+    "synthetic_tls_status_cases_passed": 5,
+    "application_requests": 3,
+    "redirected_requests": 0,
+    "tls_negative_application_requests": 0,
+    "check_mode_skipped_without_request": true,
+    "executor_implemented": false,
+    "live_admitted": false
+  },
+  "export_custody_preparation": {
+    "scope": "offline same-host accepted-root library only",
+    "source": "export_journal.py",
+    "source_sha256": "9d0058ed38e59163b77140af464364ef7284317a47220b2fcc2c84715f05d334",
+    "reference_source_sha256": "9a4811d08e0b4c1af91b3ce037431bdf539b8e892aaa4ef2596591003f1ae798",
+    "combined_tests_passed": 31,
+    "python311_passed": true,
+    "python_review": "PASS",
+    "security_review": "PASS",
+    "accepted_live_root": false,
+    "ee_mount_integration_verified": false,
+    "executor_implemented": false,
+    "live_admitted": false,
+    "synthetic_mount_rehearsal": {
+      "passed": true,
+      "local_image_id": "611b428033f099ccd2c7929975f4ec21fed45e3718da3e02ef7939c3760df6ab",
+      "source_hashes": {
+        "export_reference.py": "9a4811d08e0b4c1af91b3ce037431bdf539b8e892aaa4ef2596591003f1ae798",
+        "export_journal.py": "9d0058ed38e59163b77140af464364ef7284317a47220b2fcc2c84715f05d334"
+      },
+      "separate_container_count": 3,
+      "rejection_checks_passed": 4,
+      "intent_bytes_and_deadline_preserved": true,
+      "job_reference_preserved": true,
+      "host_uid_gid": [
+        1000,
+        1000
+      ],
+      "container_uid_gid": [
+        65534,
+        65534
+      ],
+      "accepted_live_root": false,
+      "aap_mount_integration": false,
+      "crash_or_power_loss_tested": false,
+      "controller_contacted": false,
+      "executor_admitted": false
+    }
+  }
+}

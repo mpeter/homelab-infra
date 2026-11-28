@@ -8,17 +8,20 @@ mode=${1:-}
   exit 2
 }
 
-pve_host=192.168.0.188
+# USB management uses a new address while credentials and the trusted host key retain the existing identity.
+pve_host=192.168.0.190
+pve_credential_host=192.168.0.188
+pve_host_key_alias=192.168.0.188
 image_name=Fedora-Cloud-Base-Generic-44-1.7.x86_64.qcow2
 expected_sha=28680fe5b371a5a82ebf43a31926e086a168e59949d03969c5093e7071f90b7f
 source_image=/home/mpeter/work/homelab-private/fedora-44-cloud/$image_name
 target=/var/lib/vz/import/$image_name
 export DISPLAY=:0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
 export SSHPASS
-SSHPASS=$(secret-tool lookup homelab-pve-host "$pve_host" account root)
+SSHPASS=$(secret-tool lookup homelab-pve-host "$pve_credential_host" account root)
 [[ -n $SSHPASS ]] || { echo 'missing PVE credential in desktop keyring' >&2; exit 1; }
 
-pve() { sshpass -e ssh -o ConnectTimeout=10 "root@$pve_host" "$@"; }
+pve() { sshpass -e ssh -o HostKeyAlias="$pve_host_key_alias" -o StrictHostKeyChecking=yes -o ConnectTimeout=10 "root@$pve_host" "$@"; }
 fail() { printf 'Fedora image staging blocked: %s\n' "$*" >&2; exit 1; }
 
 [[ -f $source_image ]] || fail 'verified source image is missing'
@@ -44,7 +47,7 @@ printf 'stage %s to local:import/%s; SHA-256 %s; free %s KiB\n' \
 
 temp=$(pve 'mktemp /var/lib/vz/import/.fedora-44.XXXXXX')
 trap 'pve "rm -f -- '\''$temp'\''"' EXIT
-sshpass -e scp -q "$source_image" "root@$pve_host:$temp"
+sshpass -e scp -o HostKeyAlias="$pve_host_key_alias" -o StrictHostKeyChecking=yes -q "$source_image" "root@$pve_host:$temp"
 [[ $(pve "sha256sum '$temp' | cut -d ' ' -f 1") == "$expected_sha" ]] || fail 'remote temporary file hash differs'
 pve "test ! -e '$target' && chmod 644 '$temp' && mv -T '$temp' '$target'"
 trap - EXIT

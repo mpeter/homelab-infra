@@ -1,0 +1,137 @@
+---
+schema: 1
+operation: unused_port_description
+status: prepared_contract_not_executable
+owner: ansible_automation_platform
+registration_after_task: '8.2'
+read_only_evidence_entrypoint: collect-port-evidence.py
+draft_preview_entrypoint: port_description.py
+read_only_syntax_entrypoint: inspect-port-syntax.py
+saved_evidence_check_entrypoint: exercise_admission.py
+writer_identity_plan: writer-identity-plan.md
+prepared_libraries:
+  configuration_engine: port_description.py
+  writer_transport: port_writer.py
+  account_transport: writer_account.py
+  exercise_observation: exercise_observation.py
+  exercise_ledger: port_exercise_ledger.py
+  exercise_orchestration: port_exercise.py
+  transport_adapter: exercise_adapter.py
+  saved_evidence_inspection: exercise_admission.py
+  operational_cli_supplied: false
+  operational_admission_supplied: false
+target:
+  host: 192.168.0.251
+  model: ICX6610-48P
+  release: 08.0.30uT7f3
+  execution_environment: 7eb690b9bbac7dd602ad4eac7b1a537a1f3d8e54d6178e764b0e4df96813c2e2
+  transport: paramiko
+  host_key: exact_operator_accepted_private_pin
+desired_input:
+  port: 1/1/47
+  description: homelab-description-exercise
+  selection: fresh_readback_proves_no_link_no_learned_mac_and_no_reserved_use
+  description_characters: ASCII_letters_digits_space_underscore_dot_hyphen
+  description_maximum_length: 48
+  arbitrary_commands_allowed: false
+  root_rescue_as_routine_apply_identity: false
+private_artifacts:
+  baseline: complete_running_and_startup_configuration
+  backup: operational_envelope_and_verified_destination_recovery_receipt
+  preview: exact_port_description_commands_and_before_after_configuration_hashes
+  apply: actual_commands_and_complete_private_readback
+  verify: exact_configuration_delta_and_management_path_results
+  rollback: original_port_description_and_complete_private_readback
+first_serialization_exercise:
+  execution_enabled: false
+  scope: fixed_absent_interface_description_then_exact_inverse
+  writer_identity: homelab_writer
+  writer_lifetime: temporary_unsaved_account_removed_before_final_acceptance
+  observed_serialization_is: result_of_the_complete_exercise
+  predicted_insertion_order_is: diagnostic_hypothesis_only
+  prerequisites:
+    - Contract recovery and tested rescue gates remain binding
+    - Fresh original stable baseline and unused-port evidence
+    - Verified writer privilege and account-only bootstrap/removal
+    - Shared exclusion of every mutating entrypoint and durable pending intent
+    - Exact reviewed fixed commands and current firmware help evidence
+  post_change_acceptance:
+    - Startup remains the original baseline
+    - Only one contiguous target header and desired description inserted
+    - At most one specified separator follows the inserted target block
+    - Removing only that insertion reproduces every original ordered line
+  inverse_acceptance:
+    - Fresh exact known post-state before inverse
+    - Exact original running state after inverse without normalization
+    - Temporary writer removal and exact final original running/startup
+  uncertainty_action: stop_without_retry_or_blind_inverse_and_preserve_pending
+jobs:
+  preview:
+    writes_switch: false
+    prerequisites:
+      - Current dedicated audit capture and exact model/release/key
+      - Stable identical running/startup baseline
+      - Fresh unused-port evidence and no reserved purpose
+      - Exact command syntax verified on this firmware
+    result:
+      - One selected interface and its original description or absence
+      - Exact forward and inverse command lists with no arbitrary input
+      - Expected semantic delta limited to the port description
+      - Private hashes binding baseline, desired state and preview
+  apply:
+    writes_switch: true
+    execution_enabled: false
+    prerequisites:
+      - Task 7.2 recovery and tested rescue gates
+      - Fresh encrypted pre-change backup and actual-destination recovery
+      - Approved window with recovery allowance and no concurrent changes
+      - Verified dedicated write identity separate from audit and root rescue
+      - Exact reviewed preview hash and unchanged fresh baseline
+      - Staged inverse commands and responsive independent privileged serial
+    persistence: prohibited_for_first_unpersisted_description_exercise
+    result:
+      - Send only the reviewed interface and description commands
+      - Keep VLANs, forwarding, AAA, keys and all other interfaces unchanged
+      - Stop on prompt, transport, authorization or readback uncertainty
+  verify:
+    writes_switch: false
+    prerequisites:
+      - Complete dedicated capture after the attempted change
+      - Exact approved baseline and expected configuration
+    result:
+      - Exact expected running delta and unchanged startup
+      - Selected port remains unused with unchanged link state
+      - Management and root rescue remain reachable on recorded paths
+      - A description change does not prove bonded-link or VLAN-path acceptance
+  rollback:
+    writes_switch: true
+    execution_enabled: false
+    prerequisites:
+      - Original baseline and exact expected post-change configuration
+      - No unrelated configuration delta
+      - Responsive root rescue and independent privileged serial
+      - Same window and recovery gates as apply
+    result:
+      - Restore only the original description or its original absence
+      - Require complete running/startup equality to the original baseline
+      - Require fresh management and root rescue readback
+      - Stop with private evidence if state or recovery is uncertain
+    excluded:
+      - Full configuration paste or device restore
+      - Reload, reboot or write memory
+      - VLAN, port mode, routing or management-address changes
+readiness:
+  dedicated_read_only_port_collection_verified: true
+  collection_evidence: inventory/network.yaml#brocade_port_evidence_collection_2026_10_09
+  port_selected: true
+  selection_evidence: inventory/network.yaml#brocade_port_preparation_2026_10_09
+  credential_free_draft_preview_verified: true
+  preview_admitted_for_apply: false
+  exact_configuration_serialization_verified: false
+  dedicated_write_identity_verified: false
+  exact_firmware_description_syntax_verified: false
+  exact_firmware_description_help_verified: true
+  help_evidence: inventory/network.yaml#brocade_port_description_help_2026_10_09
+  executable_apply_verify_rollback_entrypoints_reviewed: false
+  live_description_and_inverse_exercise_verified: false
+  task_7_4_complete: false
